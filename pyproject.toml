@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "event-hazard-uw"
+version = "1.0.0"
+description = "Hazard detection from event frames for underwater vehicles"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Abhijit Boruah" }]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.23", "opencv-python>=4.7", "pillow>=9.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+detector = ["ultralytics>=8.3.78"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["event_hazard"]
