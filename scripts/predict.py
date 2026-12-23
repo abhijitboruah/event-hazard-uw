@@ -6,7 +6,8 @@
 All boxes down to a score of 0.001 are kept, so that weak detections are available to the
 warning tier. Two files are written: the full detections, and a compact copy (suffix
 _compact) that keeps only the role classes of frames with a vehicle box, which is all the
-hazard layer needs.
+hazard layer needs. With --all-frames the compact copy keeps every frame, as the
+detection-only baseline requires.
 
 Add --val-data with a data.yaml to also save the mean average precision, overall and per class.
 """
@@ -50,6 +51,7 @@ def main():
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--val-data", default=None, help="data.yaml for the mean average precision")
+    ap.add_argument("--all-frames", action="store_true", help="keep every frame in the compact copy")
     a = ap.parse_args()
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -57,7 +59,7 @@ def main():
     dets = predict(model, a.images, a.conf, a.batch)
     save_json(dets, a.out)
     root, ext = os.path.splitext(a.out)
-    save_json(compact(dets, roles_for(a.dataset)), root + "_compact" + ext)
+    save_json(compact(dets, roles_for(a.dataset), all_frames=a.all_frames), root + "_compact" + ext)
     n_boxes = sum(len(v) for v in dets.values())
     print(f"{len(dets)} images, {n_boxes / max(len(dets), 1):.1f} boxes per image -> {a.out}")
     if a.val_data:

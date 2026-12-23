@@ -17,15 +17,16 @@ def stem_of(path):
     return os.path.splitext(os.path.basename(path))[0]
 
 
-def compact(dets, roles, rov_min=0.02):
-    """Keep only the role classes of frames that contain a vehicle box with conf >= rov_min.
-    A frame without such a box can raise neither an alert nor a warning at any presence
-    threshold of at least rov_min, so this is all the hazard layer needs."""
+def compact(dets, roles, rov_min=0.02, all_frames=False):
+    """Keep only the role classes. By default only frames that contain a vehicle box with
+    conf >= rov_min are kept: a frame without such a box can raise neither an alert nor a
+    warning at any presence threshold of at least rov_min, so this is all the hazard layer
+    needs. With all_frames=True every frame is kept, which the detection-only baseline needs."""
     rov = roles["rov"] | roles["diver_gear"]
     role_classes = set().union(*roles.values())
     out = {"_n_images": len(dets)}
     for s, v in dets.items():
-        if any(d["class"] in rov and d["conf"] >= rov_min for d in v):
+        if all_frames or any(d["class"] in rov and d["conf"] >= rov_min for d in v):
             out[s] = [d for d in v if d["class"] in role_classes]
     return out
 

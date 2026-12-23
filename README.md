@@ -27,6 +27,7 @@ scripts/
   train_detector.py      train YOLOv12s on RGB images or fine-tune it on event frames
   predict.py             detections to JSON, and mean average precision
   evaluate_alerts.py     image-level alerts, recall and false alerts
+  compare_rgb_and_baselines.py  RGB versus event detector, and a detection-only baseline
   warning_tier_summary.py  share of hazard frames in each output tier
   turbidity_stress_test.py degrade, convert, detect and sort frames at each turbidity level
   image_statistics.py    image contrast and the turbidity levels derived from it
@@ -116,7 +117,13 @@ python scripts/warning_tier_summary.py --labels $LAB --images $IMG --clear $D/ev
              $D/event_turbidity_p5.json $D/event_turbidity_p1.json
 ```
 
-The file names give the settings: `c0.10_a2` means a contrast threshold of 0.10 and a shake amplitude of 2 pixels, and `turbidity_p10` means the turbidity level matched to the 10th percentile of image contrast.
+```bash
+# RGB detector versus event detector under turbidity, and the detection-only baseline
+# (RGB detections: 10 of 11 hazards with 0 false alerts for the hazard layer, against 624 false alerts for detection only)
+python scripts/compare_rgb_and_baselines.py --labels $LAB --images $IMG
+```
+
+The file names give the settings: `c0.10_a2` means a contrast threshold of 0.10 and a shake amplitude of 2 pixels, and `turbidity_p10` means the turbidity level matched to the 10th percentile of image contrast. Files that start with `rgb_model_` hold the detections of the RGB model on RGB images; they keep the role classes of every frame, because the detection-only baseline also needs frames without a vehicle.
 
 ### From the images
 
@@ -165,6 +172,7 @@ python scripts/detect_hazards.py --weights runs/yolov12s_events/weights/best.pt 
 ## Notes
 
 - The shake and the pixel thresholds are seeded by the image number, so the same image always gives the same event frame. For file names that are not numbers, the seed is a CRC32 checksum of the name.
+- The event frames are computed from RGB images, so they cannot contain more information than those images, and in the simulated turbidity test the RGB detector kept more alerts than the event detector. The physical advantages of an event sensor (high dynamic range, low latency, response to motion) require recordings from a real event camera.
 - The event model is trained on simulated events without sensor noise. A model trained at one contrast threshold should be applied only to frames converted at the same threshold.
 - Ultralytics is distributed under the AGPL-3.0 licence, which applies to its own code.
 

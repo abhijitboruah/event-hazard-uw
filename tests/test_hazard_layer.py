@@ -78,3 +78,13 @@ def test_conversion_is_reproducible_for_the_same_image():
     assert np.array_equal(EV.event_frame(img, seed=seed), EV.event_frame(img, seed=seed))
     assert EV.seed_from_name("3897") == 3897
     assert EV.seed_from_name("frame_a") == EV.seed_from_name("frame_a")
+
+
+def test_detection_only_baseline_flags_far_objects_that_the_layer_ignores():
+    far_bag = det("bag_plastic", [900, 900, 950, 950], 0.80)
+    near_bag = det("bag_plastic", [210, 120, 240, 160], 0.80)
+    gt = {"a": [LEG, near_bag], "b": [far_bag], "c": [LEG, far_bag]}
+    assert M.detection_only(gt, gt, ROLES) == (1, 2)
+    assert M.detection_only(gt, gt, ROLES, need_vehicle=True) == (1, 1)
+    alerts = {s for s in gt if R.image_hazards(R.fire(gt[s], ROLES, 0.25))}
+    assert alerts == {"a"}

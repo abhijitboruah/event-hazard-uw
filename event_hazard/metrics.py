@@ -84,3 +84,19 @@ def confidence_bands(rows, low=0.02, high=0.25):
         c = r["conf"]
         b["confident" if c >= high else "weak" if c >= low else "below_low" if c > 0 else "missed"] += 1
     return {k: (v, v / n if n else float("nan")) for k, v in b.items()}
+
+
+def detection_only(gt, pred, roles, stems=None, conf_min=0.25, need_vehicle=False):
+    """Baseline without spatial relations: a frame raises an entanglement alert whenever a
+    flexible object is detected with conf >= conf_min (and, with need_vehicle, a vehicle too).
+    Returns the number of R2 hazard images flagged and the number of hazard-free images flagged."""
+    stems = stems if stems is not None else sorted(gt)
+    r2 = set(hazard_images(gt, roles, "R2", stems))
+    any_hazard = set(hazard_images(gt, roles, stems=stems))
+    flagged = set()
+    for s in stems:
+        dets = [d for d in pred.get(s, []) if d["conf"] >= conf_min]
+        if any(d["class"] in roles["flexible"] for d in dets) and \
+                (not need_vehicle or any(d["class"] in roles["rov"] for d in dets)):
+            flagged.add(s)
+    return len(flagged & r2), len(flagged - any_hazard)
